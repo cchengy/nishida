@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fam&#237;lia Nishida - Genealogia</title>
+  <link rel="icon" type="image/png" href="fotos/introducao/image1.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="nav">
+    <div class="nav-inner">
+      <a href="#" class="nav-logo">
+        <img src="fotos/introducao/image1.png" alt="Bras&#227;o Nishida" class="nav-logo-img"> Fam&#237;lia Nishida
+      </a>
+      <ul class="nav-links">
+        <li><a href="#arvore">&#193;rvore</a></li>
+        <li><a href="#membros">Membros</a></li>
+        <li><a href="#galeria">Galeria</a></li>
+        <li><a href="#documentos">Documentos</a></li>
+        <li><a href="#historia">Hist&#243;ria</a></li>
+      </ul>
+      <button class="nav-toggle" aria-label="Menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero" id="inicio">
+    <div class="hero-content">
+      <img src="fotos/introducao/image1.png" alt="Bras&#227;o Nishida" class="hero-logo">
+      <h1>Fam&#237;lia Nishida</h1>
+      <p class="hero-subtitle">Genealogia e hist&#243;ria da fam&#237;lia Nishida no Brasil</p>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <div class="hero-stat-number" id="stat-members">0</div>
+          <div class="hero-stat-label">Membros</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-number" id="stat-generations">0</div>
+          <div class="hero-stat-label">Gera&#231;&#245;es</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-number" id="stat-branches">0</div>
+          <div class="hero-stat-label">Ramos</div>
+        </div>
+      </div>
+      <a href="#arvore" class="hero-cta">
+        Explorar &#193;rvore
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M5 12h14M12 5l7 7-7 7"/>
+        </svg>
+      </a>
+    </div>
+    <div class="hero-scroll">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 5v14M5 12l7 7 7-7"/>
+      </svg>
+    </div>
+  </section>
+
+  <!-- Family Tree -->
+  <section class="section" id="arvore">
+    <div class="container">
+      <div class="section-header">
+        <h2>&#193;rvore Geneal&#243;gica</h2>
+        <p>Visualize as conex&#245;es entre as gera&#231;&#245;es da fam&#237;lia Nishida</p>
+        <div class="divider"></div>
+      </div>
+
+      <div class="search-container">
+        <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/>
+          <path d="m21 21-4.35-4.35"/>
+        </svg>
+        <input type="text" class="search-input" id="search-input" placeholder="Buscar membro da fam&#237;lia...">
+        <div class="search-results" id="search-results"></div>
+      </div>
+
+      <div class="gen-legend">
+        <div class="gen-legend-item">
+          <div class="gen-legend-dot gen-1"></div>
+          <span>1&#170; Gera&#231;&#227;o</span>
+        </div>
+        <div class="gen-legend-item">
+          <div class="gen-legend-dot gen-2"></div>
+          <span>2&#170; Gera&#231;&#227;o</span>
+        </div>
+        <div class="gen-legend-item">
+          <div class="gen-legend-dot gen-3"></div>
+          <span>3&#170; Gera&#231;&#227;o</span>
+        </div>
+        <div class="gen-legend-item">
+          <div class="gen-legend-dot gen-4"></div>
+          <span>4&#170; Gera&#231;&#227;o</span>
+        </div>
+        <div class="gen-legend-item">
+          <div class="gen-legend-dot gen-5"></div>
+          <span>5&#170; Gera&#231;&#227;o</span>
+        </div>
+        <div class="gen-legend-item">
+          <div class="gen-legend-dot gen-6"></div>
+          <span>6&#170; Gera&#231;&#227;o</span>
+        </div>
+      </div>
+
+      <div class="tree-controls">
+        <button class="tree-btn" id="btn-expand-all">Expandir Tudo</button>
+        <button class="tree-btn" id="btn-collapse-all">Recolher Tudo</button>
+      </div>
+
+      <div class="tree-container">
+        <div class="tree" id="tree-root"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Family Members Cards -->
+  <section class="section" id="membros">
+    <div class="container">
+      <div class="section-header">
+        <h2>Membros da Fam&#237;lia</h2>
+        <p>Os 10 filhos de Juichi Nishida e seus descendentes</p>
+        <div class="divider"></div>
+      </div>
+      <div class="family-grid" id="family-grid"></div>
+    </div>
+  </section>
+
+  <!-- Gallery -->
+  <section class="section" id="galeria">
+    <div class="container">
+      <div class="section-header">
+        <h2>Galeria de Fotos</h2>
+        <p>Encontros, celebra&#231;&#245;es e lembran&#231;as da fam&#237;lia Nishida</p>
+        <div class="divider"></div>
+      </div>
+      <div class="gallery-filters" id="gallery-filters"></div>
+      <div class="gallery-grid" id="gallery-grid"></div>
+    </div>
+  </section>
+
+  <!-- Documents -->
+  <section class="section" id="documentos">
+    <div class="container">
+      <div class="section-header">
+        <h2>Documentos Hist&#243;ricos</h2>
+        <p>Registros e documentos preservados da fam&#237;lia</p>
+        <div class="divider"></div>
+      </div>
+      <div class="docs-grid" id="docs-grid"></div>
+    </div>
+  </section>
+
+  <!-- History Timeline -->
+  <section class="section" id="historia">
+    <div class="container">
+      <div class="section-header">
+        <h2>Hist&#243;ria</h2>
+        <p>A jornada da fam&#237;lia Nishida do Jap&#227;o ao Brasil</p>
+        <div class="divider"></div>
+      </div>
+      <div class="timeline" id="timeline"></div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <img src="fotos/introducao/image1.png" alt="Bras&#227;o Nishida" class="footer-logo">
+    <p>Fam&#237;lia Nishida &mdash; Preservando nossa hist&#243;ria para as futuras gera&#231;&#245;es</p>
+  </footer>
+
+  <!-- Modal -->
+  <div class="modal-overlay" id="modal-overlay" onclick="if(event.target===this)closeModal()">
+    <div class="modal">
+      <div class="modal-header">
+        <span></span>
+        <button class="modal-close" onclick="closeModal()">&times;</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+    <button class="lightbox-close" onclick="closeLightbox()">&times;</button>
+    <img id="lightbox-img" src="" alt="Foto ampliada">
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
