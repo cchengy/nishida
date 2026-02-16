@@ -386,6 +386,13 @@ body {
   color: var(--color-text-light);
 }
 
+.node-card .node-doc {
+  font-size: 0.7rem;
+  color: var(--color-primary);
+  margin-top: 4px;
+  opacity: 0.8;
+}
+
 .node-card .node-nickname {
   font-size: 0.75rem;
   color: var(--color-accent);
@@ -708,6 +715,17 @@ body {
   color: var(--color-accent);
   font-style: italic;
   margin-bottom: 2px;
+}
+
+.modal-member-doc {
+  display: inline-block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-primary);
+  background: var(--color-accent-light);
+  padding: 4px 12px;
+  border-radius: 20px;
+  margin-bottom: 8px;
 }
 
 .modal-member-gen {
@@ -1042,10 +1060,12 @@ body {
 /* ===== Gallery ===== */
 .gallery-filters {
   display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
+  justify-content: flex-start;
+  flex-wrap: nowrap;
   gap: 8px;
   margin-bottom: 32px;
+  overflow-x: auto;
+  padding-bottom: 4px;
 }
 
 .gallery-filter {

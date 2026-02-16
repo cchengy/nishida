@@ -130,6 +130,14 @@ function renderTree(container, node, expanded = false) {
     card.appendChild(labelEl);
   }
 
+  const docName = memberDocsMap[node.id];
+  if (docName) {
+    const docEl = document.createElement('div');
+    docEl.className = 'node-doc';
+    docEl.innerHTML = `&#128196; ${docName}`;
+    card.appendChild(docEl);
+  }
+
   card.addEventListener('click', (e) => {
     e.stopPropagation();
     showMemberModal(node);
@@ -260,6 +268,7 @@ function showMemberModal(member) {
     ` : ''}
     <h3 class="modal-member-name">${member.name}</h3>
     ${member.nickname ? `<p class="modal-member-nickname">"${member.nickname}"</p>` : ''}
+    ${memberDocsMap[member.id] ? `<p class="modal-member-doc">&#128196; ${memberDocsMap[member.id]}</p>` : ''}
     <p class="modal-member-gen">${genLabels[member.generation] || ''}</p>
     ${dates ? `
       <div class="modal-info-row">
@@ -369,34 +378,31 @@ function closeLightbox() {
 function initGallery() {
   const filtersContainer = document.getElementById('gallery-filters');
   const grid = document.getElementById('gallery-grid');
-  let currentAlbum = 'all';
+  let currentAlbum = 'encontros';
   let lightboxPhotos = [];
   let lightboxIndex = 0;
 
   // Render filter buttons
-  const allBtn = document.createElement('button');
-  allBtn.className = 'gallery-filter active';
-  allBtn.textContent = 'Todas';
-  allBtn.onclick = () => setFilter('all');
-  filtersContainer.appendChild(allBtn);
-
   galleryData.forEach(album => {
     const btn = document.createElement('button');
-    btn.className = 'gallery-filter';
+    btn.className = `gallery-filter${album.id === 'encontros' ? ' active' : ''}`;
     btn.textContent = album.title;
     btn.dataset.album = album.id;
     btn.onclick = () => setFilter(album.id);
     filtersContainer.appendChild(btn);
   });
 
+  const allBtn = document.createElement('button');
+  allBtn.className = 'gallery-filter';
+  allBtn.textContent = 'Todas';
+  allBtn.dataset.album = 'all';
+  allBtn.onclick = () => setFilter('all');
+  filtersContainer.appendChild(allBtn);
+
   function setFilter(albumId) {
     currentAlbum = albumId;
     filtersContainer.querySelectorAll('.gallery-filter').forEach(b => b.classList.remove('active'));
-    if (albumId === 'all') {
-      filtersContainer.querySelector('.gallery-filter').classList.add('active');
-    } else {
-      filtersContainer.querySelector(`[data-album="${albumId}"]`).classList.add('active');
-    }
+    filtersContainer.querySelector(`[data-album="${albumId}"]`).classList.add('active');
     renderGallery();
   }
 
