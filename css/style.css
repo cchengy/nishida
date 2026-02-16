@@ -1504,3 +1504,145 @@ body {
     gap: 16px;
   }
 }
+
+/* ===== Banner 100 Anos ===== */
+.banner-100 {
+  position: relative;
+  overflow: hidden;
+  padding: 80px 24px;
+  background: linear-gradient(135deg, #8b2635 0%, #6b1a28 40%, #4a1018 100%);
+  text-align: center;
+  color: #fff;
+}
+
+.banner-100-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 20% 50%, rgba(212, 168, 83, 0.15) 0%, transparent 50%),
+    radial-gradient(circle at 80% 50%, rgba(212, 168, 83, 0.1) 0%, transparent 50%);
+  pointer-events: none;
+}
+
+.banner-100-content {
+  position: relative;
+  z-index: 1;
+  max-width: 700px;
+  margin: 0 auto;
+}
+
+.banner-100-badge {
+  display: inline-block;
+  padding: 6px 24px;
+  border: 2px solid var(--color-accent);
+  border-radius: 50px;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 3px;
+  color: var(--color-accent);
+  margin-bottom: 24px;
+}
+
+.banner-100-title {
+  font-size: 2.6rem;
+  font-weight: 700;
+  line-height: 1.2;
+  margin-bottom: 16px;
+  background: linear-gradient(135deg, #ffffff 0%, #f0dca4 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.banner-100-text {
+  font-size: 1.1rem;
+  line-height: 1.8;
+  color: rgba(255, 255, 255, 0.85);
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.banner-100-kanji {
+  position: absolute;
+  top: 50%;
+  right: -40px;
+  transform: translateY(-50%);
+  font-size: 18rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.04);
+  line-height: 1;
+  pointer-events: none;
+  user-select: none;
+}
+
+@media (max-width: 768px) {
+  .banner-100 {
+    padding: 60px 20px;
+  }
+
+  .banner-100-title {
+    font-size: 1.8rem;
+  }
+
+  .banner-100-text {
+    font-size: 1rem;
+  }
+
+  .banner-100-kanji {
+    font-size: 12rem;
+    right: -20px;
+  }
+}
+
+@media (max-width: 480px) {
+  .banner-100-title {
+    font-size: 1.5rem;
+  }
+
+  .banner-100-kanji {
+    font-size: 8rem;
+    right: -10px;
+  }
+}
+
+/* ===== Videos Section ===== */
+.videos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+  gap: 24px;
+}
+
+.video-card {
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+  transition: var(--transition);
+}
+
+.video-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
+}
+
+.video-wrapper {
+  position: relative;
+  padding-bottom: 56.25%;
+  height: 0;
+  overflow: hidden;
+}
+
+.video-wrapper iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+@media (max-width: 480px) {
+  .videos-grid {
+    grid-template-columns: 1fr;
+  }
+}
