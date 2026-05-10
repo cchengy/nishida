@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Árvore Radial/Circular - Família Nishida</title>
+    <link rel="icon" type="image/png" href="fotos/introducao/image1.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Biblioteca D3.js -->
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: 'Noto Sans JP', sans-serif;
+            background: #faf8f5;
+        }
+
+        .print-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .print-header img {
+            width: 60px;
+        }
+
+        .print-header h1 {
+            color: #8b2635;
+            margin: 5px 0 10px 0;
+            font-size: 2rem;
+        }
+
+        .print-controls {
+            text-align: center;
+            margin-bottom: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .controls-row {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn-action {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            background: #8b2635;
+            color: white;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+            font-size: 0.95rem;
+            transition: 0.2s;
+        }
+
+        .btn-action:hover {
+            background: #c4515f;
+            transform: translateY(-2px);
+        }
+
+        .btn-action.btn-back {
+            background: white;
+            color: #333;
+            border: 2px solid #ddd;
+        }
+
+        .btn-action.btn-back:hover {
+            background: #f5f5f5;
+        }
+
+        .view-menu {
+            background: white;
+            padding: 8px;
+            border-radius: 50px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            display: flex;
+            gap: 4px;
+            border: 1px solid #eee;
+        }
+
+        .view-btn {
+            padding: 8px 16px;
+            border: none;
+            background: transparent;
+            border-radius: 50px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.9rem;
+            color: #666;
+            transition: 0.2s;
+        }
+
+        .view-btn.active {
+            background: #8b2635;
+            color: white;
+        }
+
+        .view-btn:hover:not(.active) {
+            background: #f0f0f0;
+        }
+
+        #tree-container {
+            width: 100%;
+            min-height: 85vh;
+            overflow: auto;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            display: flex;
+            justify-content: center;
+            position: relative;
+        }
+
+        #tree-container.view-horizontal .node text.name {
+            font-size: 60px;
+        }
+
+        #tree-container.view-horizontal .node .spouse,
+        #tree-container.view-horizontal .node .dates {
+            font-size: 45px;
+        }
+
+        svg {
+            display: block;
+            margin: auto;
+        }
+
+        .node circle {
+            fill: #fff;
+            stroke: #8b2635;
+            stroke-width: 2.5px;
+        }
+
+        .node text {
+            font: 12px 'Noto Sans JP', sans-serif;
+        }
+
+        .node .name {
+            font-weight: bold;
+            fill: #333;
+        }
+
+        .node .spouse,
+        .node .dates {
+            font-size: 10px;
+            fill: #666;
+        }
+
+        .node .spouse {
+            fill: #8b2635;
+        }
+
+        .link {
+            fill: none;
+            stroke: #ddd;
+            stroke-width: 1.5px;
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+
+            .print-controls,
+            .print-header {
+                display: none !important;
+            }
+
+            #tree-container {
+                border: none;
+                box-shadow: none;
+                overflow: visible;
+                height: auto;
+                min-height: auto;
+            }
+
+            svg {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="print-header">
+        <img src="fotos/introducao/image1.png" alt="Brasão Nishida">
+        <h1>Família Nishida</h1>
+        <p id="view-title" style="color: #666; font-size: 14px; margin-top: -5px;">Formato Pôster / Disco Radial</p>
+    </div>
+
+    <div class="print-controls">
+        <div class="controls-row">
+            <a href="index.html" class="btn-action btn-back">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                    <path d="M19 12H5M12 19l-7-7 7-7" />
+                </svg>
+                Voltar
+            </a>
+            <button class="btn-action" onclick="window.print()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                    <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                    <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                    <rect x="6" y="14" width="12" height="8"></rect>
+                </svg>
+                Imprimir (Salvar PDF)
+            </button>
+        </div>
+
+        <div class="view-menu">
+            <button class="view-btn active" data-view="radial">Radial</button>
+            <button class="view-btn" data-view="vertical">Árvore Vertical</button>
+            <button class="view-btn" data-view="horizontal">Árvore Horizontal</button>
+        </div>
+    </div>
+
+    <div id="tree-container"></div>
+
+    <script src="js/data.js"></script>
+    <script>
+        let currentView = 'radial';
+
+        function renderTreeView(viewType) {
+            const container = d3.select("#tree-container");
+            container.selectAll("*").remove();
+            container.attr("class", "view-" + viewType);
+
+            const viewTitle = document.getElementById('view-title');
+            const root = d3.hierarchy(familyData);
+
+            // Container para Zoom
+            const width = window.innerWidth - 80;
+            const height = window.innerHeight - 250;
+
+            const svg = container.append("svg")
+                .attr("width", "100%")
+                .attr("height", "100%")
+                .attr("viewBox", `0 0 ${width} ${height}`)
+                .style("cursor", "move");
+
+            const g = svg.append("g");
+
+            const zoom = d3.zoom()
+                .scaleExtent([0.05, 5])
+                .on("zoom", (event) => {
+                    g.attr("transform", event.transform);
+                });
+
+            svg.call(zoom);
+
+            if (viewType === 'radial') {
+                viewTitle.textContent = "Formato Pôster / Disco Radial";
+                renderRadial(g, root);
+            } else if (viewType === 'vertical') {
+                viewTitle.textContent = "Árvore Genealógica Vertical";
+                renderVertical(g, root);
+            } else if (viewType === 'horizontal') {
+                viewTitle.textContent = "Árvore Genealógica Horizontal";
+                renderHorizontal(g, root);
+            }
+
+            // Centralizar inicialmente
+            svg.call(zoom.transform, d3.zoomIdentity.translate(width / 2, height / 2).scale(0.3));
+        }
+
+        function renderRadial(svg, root) {
+            const diameter = 3000;
+            const radius = diameter / 2;
+            const innerRadius = radius - 250;
+
+            const treeLayout = d3.tree()
+                .size([2 * Math.PI, innerRadius])
+                .separation((a, b) => (a.parent == b.parent ? 1 : 2) / a.depth);
+
+            const content = svg.append("g")
+                .attr("transform", `translate(0,0)`);
+
+            treeLayout(root);
+
+            content.selectAll(".link")
+                .data(root.links())
+                .enter().append("path")
+                .attr("class", "link")
+                .attr("d", d3.linkRadial()
+                    .angle(d => d.x)
+                    .radius(d => d.y));
+
+            const node = content.selectAll(".node")
+                .data(root.descendants())
+                .enter().append("g")
+                .attr("class", "node")
+                .attr("transform", d => `rotate(${d.x * 180 / Math.PI - 90}) translate(${d.y},0)`);
+
+            drawNodes(node, true);
+        }
+
+        function renderVertical(svg, root) {
+            const width = 3000;
+            const height = root.height * 300 + 600;
+
+            const treeLayout = d3.tree().size([width - 200, height - 300]);
+
+            treeLayout(root);
+
+            svg.selectAll(".link")
+                .data(root.links())
+                .enter().append("path")
+                .attr("class", "link")
+                .attr("d", d3.linkVertical()
+                    .x(d => d.x)
+                    .y(d => d.y));
+
+            const node = svg.selectAll(".node")
+                .data(root.descendants())
+                .enter().append("g")
+                .attr("class", "node")
+                .attr("transform", d => `translate(${d.x - width / 2},${d.y - height / 4})`);
+
+            drawNodes(node, false, 'vertical');
+        }
+
+        function renderHorizontal(svg, root) {
+            const width = root.height * 1200 + 2000;
+            const nodesCount = root.descendants().length;
+            const height = nodesCount * 300;
+
+            const treeLayout = d3.tree().size([height - 100, width - 2500]);
+
+            treeLayout(root);
+
+            const links = svg.selectAll(".link")
+                .data(root.links())
+                .enter().append("path")
+                .attr("class", "link")
+                .attr("d", d3.linkHorizontal()
+                    .x(d => d.y)
+                    .y(d => d.x));
+
+            const node = svg.selectAll(".node")
+                .data(root.descendants())
+                .enter().append("g")
+                .attr("class", "node")
+                .attr("transform", d => `translate(${d.y - width / 3},${d.x - height / 2})`)
+                .call(d3.drag()
+                    .on("start", dragstarted)
+                    .on("drag", dragged)
+                    .on("end", dragended));
+
+            drawNodes(node, false, 'horizontal');
+
+            function dragstarted(event, d) {
+                d3.select(this).raise().classed("active", true);
+            }
+
+            function dragged(event, d) {
+                d.y += event.dx;
+                d.x += event.dy;
+                d3.select(this).attr("transform", `translate(${d.y - width / 3},${d.x - height / 2})`);
+
+                links.attr("d", d3.linkHorizontal()
+                    .x(l => l.y)
+                    .y(l => l.x));
+            }
+
+            function dragended(event, d) {
+                d3.select(this).classed("active", false);
+            }
+        }
+
+        function drawNodes(node, isRadial, orientation) {
+            node.append("circle")
+                .attr("r", 4)
+                .style("stroke", d => {
+                    const colors = ["#8b2635", "#b84a3c", "#c4784a", "#d4a853", "#8fa87a"];
+                    return colors[Math.min(d.data.generation - 1, 4)];
+                })
+                .style("fill", d => d.children ? "#fff" : "#eee");
+
+            const textBox = node.append("g");
+
+            if (isRadial) {
+                textBox.attr("transform", d => `
+                    rotate(${d.x >= Math.PI ? 180 : 0})
+                    translate(${d.children ? (d.x >= Math.PI ? 12 : -12) : (d.x >= Math.PI ? -12 : 12)}, 0)
+                `)
+                    .style("text-anchor", d => d.children ? (d.x >= Math.PI ? "start" : "end") : (d.x >= Math.PI ? "end" : "start"));
+            } else if (orientation === 'vertical') {
+                textBox.attr("transform", "translate(0, 20)")
+                    .style("text-anchor", "middle");
+            } else { // horizontal
+                const padding = d3.select("#tree-container").classed('view-horizontal') ? 95 : 12;
+                textBox.attr("transform", d => `translate(${d.children ? -padding : padding}, 8)`)
+                    .style("text-anchor", d => d.children ? "end" : "start");
+            }
+
+            textBox.append("text")
+                .attr("class", "name")
+                .attr("dy", d => (d.data.spouse || d.data.birth) ? "-30px" : "20px")
+                .style("font-weight", "bold")
+                .text(d => d.data.name);
+
+            textBox.append("text")
+                .attr("class", "spouse")
+                .attr("dy", "36px")
+                .text(d => d.data.spouse ? "♥ " + d.data.spouse : "");
+
+            textBox.append("text")
+                .attr("class", "dates")
+                .attr("dy", d => d.data.spouse ? "95px" : "48px")
+                .text(d => d.data.birth || "");
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const urlParams = new URLSearchParams(window.location.search);
+            const initialView = urlParams.get('view') || 'radial';
+
+            renderTreeView(initialView);
+
+            // Update active button state based on initial view
+            document.querySelectorAll('.view-btn').forEach(btn => {
+                if (btn.dataset.view === initialView) {
+                    document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                }
+
+                btn.addEventListener('click', function () {
+                    const newView = this.dataset.view;
+                    const url = new URL(window.location);
+                    url.searchParams.set('view', newView);
+                    window.history.pushState({}, '', url);
+
+                    document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    renderTreeView(newView);
+                });
+            });
+        });
+    </script>
+</body>
+
+</html>

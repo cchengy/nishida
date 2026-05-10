@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Árvore Genealógica Editável</title>
+    <link rel="icon" type="image/png" href="fotos/introducao/image1.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Biblioteca D3.js -->
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: 'Noto Sans JP', sans-serif;
+            background: #faf8f5;
+        }
+
+        .print-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .print-header img {
+            width: 60px;
+        }
+
+        .print-header h1 {
+            color: #8b2635;
+            margin: 5px 0 10px 0;
+            font-size: 2rem;
+        }
+
+        .print-controls {
+            text-align: center;
+            margin-bottom: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .controls-row {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn-action {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            color: #333;
+            text-decoration: none;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-action:hover {
+            background: #f5f5f5;
+            border-color: #8b2635;
+        }
+
+        .btn-action.primary {
+            background: #8b2635;
+            color: white;
+            border-color: #8b2635;
+        }
+
+        .btn-action.primary:hover {
+            background: #6b1d28;
+        }
+
+        .instructions {
+            background: #fff;
+            padding: 15px 20px;
+            border-radius: 8px;
+            border-left: 4px solid #8b2635;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            max-width: 600px;
+            margin: 0 auto 20px auto;
+            font-size: 14px;
+            color: #555;
+        }
+
+        #tree-container {
+            width: 100%;
+            height: calc(100vh - 250px);
+            background: white;
+            border: 1px solid #eaeaea;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            position: relative;
+            overflow: hidden;
+            min-height: 500px;
+        }
+
+        .node text {
+            font: 14px 'Noto Sans JP', sans-serif;
+        }
+
+        .node .name {
+            font-weight: bold;
+            font-size: 24px;
+            fill: #333;
+            /* White halo text for max legibility */
+            text-shadow: -2px -2px 0 #fff, 2px -2px 0 #fff, -2px 2px 0 #fff, 2px 2px 0 #fff, 0px 0px 4px #fff;
+        }
+
+        .node .spouse,
+        .node .dates {
+            font-size: 16px;
+            fill: #666;
+            text-shadow: -1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff, 1px 1px 0 #fff;
+        }
+
+        .node .spouse {
+            fill: #8b2635;
+        }
+
+        .node.active circle {
+            stroke: #333 !important;
+            stroke-width: 3px !important;
+        }
+
+        .link {
+            fill: none;
+            stroke: #ccc;
+            stroke-width: 2px;
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+                margin: 0;
+            }
+
+            .print-controls,
+            .print-header,
+            .instructions {
+                display: none !important;
+            }
+
+            #tree-container {
+                border: none;
+                box-shadow: none;
+                overflow: visible;
+                height: auto;
+                min-height: auto;
+                width: 100%;
+                position: absolute;
+                top: 0;
+                left: 0;
+            }
+
+            svg {
+                max-width: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="print-header">
+        <img src="fotos/introducao/image1.png" alt="Brasão Nishida">
+        <h1>Organizador de Árvore Genealógica</h1>
+        <p style="color: #666; font-size: 14px; margin-top: -5px;">Versão livre para edição antes da impressão</p>
+    </div>
+
+    <div class="print-controls">
+        <div class="controls-row">
+            <a href="index.html" class="btn-action">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                    <path d="M19 12H5M12 19l-7-7 7-7" />
+                </svg>
+                Voltar à Home
+            </a>
+            <button class="btn-action" onclick="resetAjustes()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                    <path d="M3 3v5h5"></path>
+                </svg>
+                Restaurar Posições
+            </button>
+            <button class="btn-action primary" onclick="window.print()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                    <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                    <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                    <rect x="6" y="14" width="12" height="8"></rect>
+                </svg>
+                Gerar PDF / Imprimir
+            </button>
+        </div>
+    </div>
+
+    <div class="instructions">
+        <strong>💡 Como usar:</strong>
+        1. Use o <strong>scroll do mouse</strong> para dar zoom (aproximar/afastar).<br>
+        2. Clique e <strong>arraste o fundo branco</strong> para navegar pela página.<br>
+        3. Clique e <strong>arraste qualquer nome</strong> para movê-lo e evitar que fique um em cima do outro. As
+        linhas vão acompanhar o nome automaticamente!
+    </div>
+
+    <div id="tree-container"></div>
+
+    <script src="js/data.js"></script>
+    <script>
+        let svg, g, zoom, root, links, node;
+        let originalNodesPositions = new Map();
+
+        document.addEventListener('DOMContentLoaded', function () {
+            renderEditableTree();
+        });
+
+        function renderEditableTree() {
+            const container = d3.select("#tree-container");
+            container.selectAll("*").remove();
+
+            root = d3.hierarchy(familyData);
+
+            // Large canvas to spread nodes
+            const canvasWidth = root.height * 800 + 2000;
+            const nodesCount = root.descendants().length;
+            const canvasHeight = nodesCount * 180;
+
+            const treeLayout = d3.tree().size([canvasHeight - 200, canvasWidth - 1500]);
+            treeLayout(root);
+
+            const viewerWidth = document.getElementById("tree-container").clientWidth;
+            const viewerHeight = document.getElementById("tree-container").clientHeight;
+
+            svg = container.append("svg")
+                .attr("width", "100%")
+                .attr("height", "100%")
+                .style("cursor", "grab")
+                .attr("viewBox", `0 0 ${viewerWidth} ${viewerHeight}`);
+
+            g = svg.append("g");
+
+            zoom = d3.zoom()
+                .scaleExtent([0.05, 5])
+                .on("zoom", (event) => {
+                    g.attr("transform", event.transform);
+                })
+                .on("start", () => { svg.style("cursor", "grabbing"); })
+                .on("end", () => { svg.style("cursor", "grab"); });
+
+            svg.call(zoom);
+
+            const colorPalette = ["#8b2635", "#b84a3c", "#c4784a", "#d4a853", "#8fa87a"];
+
+            // Store original coordinates
+            originalNodesPositions.clear();
+            root.descendants().forEach(d => {
+                const offsetX = d.y + 400; // shift right
+                const offsetY = d.x + 100; // shift down
+                d.customX = offsetX;
+                d.customY = offsetY;
+                originalNodesPositions.set(d.data.name, { x: offsetX, y: offsetY });
+            });
+
+            links = g.selectAll(".link")
+                .data(root.links())
+                .enter().append("path")
+                .attr("class", "link")
+                .attr("d", linkPathGenerator);
+
+            node = g.selectAll(".node")
+                .data(root.descendants())
+                .enter().append("g")
+                .attr("class", "node")
+                .attr("transform", d => `translate(${d.customX},${d.customY})`)
+                .call(d3.drag()
+                    .on("start", dragstarted)
+                    .on("drag", dragged)
+                    .on("end", dragended));
+
+            node.append("circle")
+                .attr("r", 7)
+                .style("stroke", d => colorPalette[Math.min(d.data.generation - 1, 4)])
+                .style("stroke-width", "2px")
+                .style("fill", d => d.children ? "#fff" : "#eee")
+                .style("cursor", "pointer");
+
+            const textBox = node.append("g")
+                .attr("transform", d => `translate(${d.children ? -25 : 25}, 6)`)
+                .style("text-anchor", d => d.children ? "end" : "start")
+                .style("cursor", "pointer");
+
+            textBox.append("text")
+                .attr("class", "name")
+                .attr("dy", d => (d.data.spouse || d.data.birth) ? "-10px" : "6px")
+                .text(d => d.data.name);
+
+            textBox.append("text")
+                .attr("class", "spouse")
+                .attr("dy", "16px")
+                .text(d => d.data.spouse ? "♥ " + d.data.spouse : "");
+
+            textBox.append("text")
+                .attr("class", "dates")
+                .attr("dy", d => d.data.spouse ? "40px" : "22px")
+                .text(d => d.data.birth || "");
+
+            // Center view on patriarch initially (zoom out a bit)
+            const initialScale = 0.4;
+            svg.call(
+                zoom.transform,
+                d3.zoomIdentity.translate(200, viewerHeight / 2 - (root.customY * initialScale)).scale(initialScale)
+            );
+        }
+
+        // Generate curved link connecting dynamic coordinates
+        function linkPathGenerator(d) {
+            return d3.linkHorizontal()
+                .x(node => node.customX)
+                .y(node => node.customY)(d);
+        }
+
+        function dragstarted(event, d) {
+            event.sourceEvent.stopPropagation(); // prevent window panning
+            d3.select(this).raise().classed("active", true);
+        }
+
+        function dragged(event, d) {
+            d.customX += event.dx;
+            d.customY += event.dy;
+            d3.select(this).attr("transform", `translate(${d.customX},${d.customY})`);
+
+            // update all links affected
+            links.attr("d", linkPathGenerator);
+        }
+
+        function dragended(event, d) {
+            d3.select(this).classed("active", false);
+        }
+
+        function resetAjustes() {
+            root.descendants().forEach(d => {
+                const orig = originalNodesPositions.get(d.data.name);
+                if (orig) {
+                    d.customX = orig.x;
+                    d.customY = orig.y;
+                }
+            });
+
+            // Animate transition back to original
+            node.transition().duration(500)
+                .attr("transform", d => `translate(${d.customX},${d.customY})`);
+
+            links.transition().duration(500)
+                .attr("d", linkPathGenerator);
+        }
+
+    </script>
+</body>
+
+</html>
